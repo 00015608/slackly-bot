@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snackly Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f8f5f2;
+      color: #2d2d2d;
+      padding: 18px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #6b4a36;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #7b7b7b;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: white;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+
+    .tab-btn.active {
+      background: #8b5e3c;
+      color: white;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .emoji {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      margin: 8px 0 6px;
+      font-size: 22px;
+    }
+
+    .price {
+      color: #777;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .qty-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      background: #e9ddd3;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .qty-number {
+      min-width: 24px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .add-btn,
+    .primary-btn,
+    .secondary-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .add-btn,
+    .primary-btn {
+      background: #8b5e3c;
+      color: white;
+    }
+
+    .add-btn:hover,
+    .primary-btn:hover {
+      background: #6f472d;
+    }
+
+    .secondary-btn {
+      background: #ececec;
+      color: #333;
+    }
+
+    .cart-box,
+    .promo-box {
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.08);
+      margin-bottom: 18px;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cart-title {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .cart-items {
+      margin-top: 14px;
+      padding-left: 18px;
+    }
+
+    .cart-items li {
+      margin-bottom: 8px;
+      font-size: 17px;
+    }
+
+    .summary {
+      margin-top: 15px;
+      border-top: 1px solid #eee;
+      padding-top: 14px;
+      line-height: 1.8;
+      font-size: 17px;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .promo-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .message {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #6b4a36;
+    }
+
+    .checkout-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .empty {
+      color: #8a8a8a;
+      font-style: italic;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 34px;
+      }
+
+      .cart-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>☕ Snackly Menu</h1>
+    <p class="subtitle">Coffee, donuts and snacks in one Mini App</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="filterCategory('all', this)">All</button>
+      <button class="tab-btn" onclick="filterCategory('coffee', this)">Coffee</button>
+      <button class="tab-btn" onclick="filterCategory('donuts', this)">Donuts</button>
+      <button class="tab-btn" onclick="filterCategory('snacks', this)">Snacks</button>
+    </div>
+
+    <div class="products" id="products"></div>
+
+    <div class="promo-box">
+      <h2>🏷 Promo Code</h2>
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Enter promo code (try SNACK10)" />
+        <button class="primary-btn" onclick="applyPromo()">Apply</button>
+      </div>
+      <div class="message" id="promoMessage"></div>
+    </div>
+
+    <div class="cart-box">
+      <div class="cart-header">
+        <div class="cart-title">🛒 Cart</div>
+        <button class="secondary-btn" onclick="clearCart()">Clear Cart</button>
+      </div>
+
+      <ul class="cart-items" id="cart-items"></ul>
+
+      <div class="summary">
+        <div><strong>Subtotal:</strong> $<span id="subtotal">0.00</span></div>
+        <div><strong>Delivery Fee:</strong> $<span id="delivery">0.00</span></div>
+        <div><strong>Discount:</strong> -$<span id="discount">0.00</span></div>
+        <div><strong>Total:</strong> $<span id="total">0.00</span></div>
+      </div>
+
+      <div class="checkout-actions">
+        <button class="primary-btn" onclick="sendOrder()">Place Order</button>
+      </div>
+
+      <div class="message" id="cartMessage"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const products = [
+      { name: "Latte", price: 4, category: "coffee", emoji: "☕" },
+      { name: "Cappuccino", price: 3.5, category: "coffee", emoji: "☕" },
+      { name: "Espresso", price: 3, category: "coffee", emoji: "☕" },
+
+      { name: "Chocolate Donut", price: 2, category: "donuts", emoji: "🍩" },
+      { name: "Strawberry Donut", price: 2, category: "donuts", emoji: "🍩" },
+      { name: "Classic Donut", price: 1.5, category: "donuts", emoji: "🍩" },
+
+      { name: "Croissant", price: 3, category: "snacks", emoji: "🥐" },
+      { name: "Muffin", price: 2.5, category: "snacks", emoji: "🧁" },
+      { name: "Bagel", price: 2, category: "snacks", emoji: "🥯" }
+    ];
+
+    let selectedCategory = "all";
+    let quantities = {};
+    let cart = [];
+    let promoDiscountPercent = 0;
+
+    products.forEach(product => {
+      quantities[product.name] = 1;
+    });
+
+    function renderProducts() {
+      const productsEl = document.getElementById("products");
+      productsEl.innerHTML = "";
+
+      const filtered = selectedCategory === "all"
+        ? products
+        : products.filter(p => p.category === selectedCategory);
+
+      filtered.forEach(product => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <div class="emoji">${product.emoji}</div>
+          <h3>${product.name}</h3>
+          <div class="price">$${product.price}</div>
+
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('${product.name}', -1)">-</button>
+            <div class="qty-number" id="qty-${product.name}">${quantities[product.name]}</div>
+            <button class="qty-btn" onclick="changeQty('${product.name}', 1)">+</button>
+          </div>
+
+          <button class="add-btn" onclick="addToCart('${product.name}')">Add to cart</button>
+        `;
+
+        productsEl.appendChild(card);
+      });
+    }
+
+    function filterCategory(category, btn) {
+      selectedCategory = category;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProducts();
+    }
+
+    function changeQty(productName, change) {
+      quantities[productName] += change;
+      if (quantities[productName] < 1) {
+        quantities[productName] = 1;
+      }
+      document.getElementById(`qty-${productName}`).textContent = quantities[productName];
+    }
+
+    function addToCart(productName) {
+      const product = products.find(p => p.name === productName);
+      const qty = quantities[productName];
+
+      const existing = cart.find(item => item.name === productName);
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        cart.push({
+          name: product.name,
+          price: product.price,
+          quantity: qty
+        });
+      }
+
+      quantities[productName] = 1;
+      renderProducts();
+      renderCart();
+      showMessage("cartMessage", `${productName} added to cart ✅`);
+    }
+
+    function removeFromCart(productName) {
+      cart = cart.filter(item => item.name !== productName);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+      showMessage("cartMessage", "Cart cleared.");
+    }
+
+    function applyPromo() {
+      const promoInput = document.getElementById("promoInput").value.trim().toUpperCase();
+
+      if (promoInput === "SNACK10") {
+        promoDiscountPercent = 10;
+        showMessage("promoMessage", "Promo code applied: 10% discount ✅");
+      } else if (promoInput === "") {
+        promoDiscountPercent = 0;
+        showMessage("promoMessage", "Please enter a promo code.");
+      } else {
+        promoDiscountPercent = 0;
+        showMessage("promoMessage", "Invalid promo code.");
+      }
+
+      renderCart();
+    }
+
+    function calculateSubtotal() {
+      return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    }
+
+    function calculateDelivery(subtotal) {
+      return subtotal >= 10 ? 0 : (subtotal > 0 ? 2 : 0);
+    }
+
+    function calculateDiscount(subtotal) {
+      return subtotal * (promoDiscountPercent / 100);
+    }
+
+    function renderCart() {
+      const cartItemsEl = document.getElementById("cart-items");
+      const subtotalEl = document.getElementById("subtotal");
+      const deliveryEl = document.getElementById("delivery");
+      const discountEl = document.getElementById("discount");
+      const totalEl = document.getElementById("total");
+
+      cartItemsEl.innerHTML = "";
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = `<li class="empty">Your cart is empty.</li>`;
+      } else {
+        cart.forEach(item => {
+          const li = document.createElement("li");
+          const lineTotal = (item.price * item.quantity).toFixed(2);
+          li.innerHTML = `
+            ${item.name} x${item.quantity} — $${lineTotal}
+            <button class="secondary-btn" style="margin-left:10px; padding:4px 8px;" onclick="removeFromCart('${item.name}')">Remove</button>
+          `;
+          cartItemsEl.appendChild(li);
+        });
+      }
+
+      const subtotal = calculateSubtotal();
+      const delivery = calculateDelivery(subtotal);
+      const discount = calculateDiscount(subtotal);
+      const total = subtotal + delivery - discount;
+
+      subtotalEl.textContent = subtotal.toFixed(2);
+      deliveryEl.textContent = delivery.toFixed(2);
+      discountEl.textContent = discount.toFixed(2);
+      totalEl.textContent = total.toFixed(2);
+    }
+
+    function sendOrder() {
+      if (cart.length === 0) {
+        showMessage("cartMessage", "Your cart is empty.");
+        return;
+      }
+
+      const subtotal = calculateSubtotal();
+      const delivery = calculateDelivery(subtotal);
+      const discount = calculateDiscount(subtotal);
+      const total = subtotal + delivery - discount;
+
+      const orderData = {
+        items: cart,
+        subtotal: subtotal,
+        delivery: delivery,
+        discount: discount,
+        total: total,
+        promo: promoDiscountPercent > 0 ? "SNACK10" : null
+      };
+
+      tg.sendData(JSON.stringify(orderData));
+      showMessage("cartMessage", "Order sent to Telegram ✅");
+    }
+
+    function showMessage(elementId, text) {
+      const el = document.getElementById(elementId);
+      el.textContent = text;
+      setTimeout(() => {
+        if (el.textContent === text) {
+          el.textContent = "";
+        }
+      }, 3000);
+    }
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
